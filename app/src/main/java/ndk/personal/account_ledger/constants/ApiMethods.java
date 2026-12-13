@@ -12,5 +12,6 @@ public class ApiMethods {
     public static final String API_METHOD_SELECT_USER = "select_User";
     public static final String API_METHOD_SELECT_USER_TRANSACTIONS_V_2 = "select_User_Transactions_v2";
     public static final String API_METHOD_SELECT_USER_TRANSACTIONS_V_3 = "select_User_Transactions_v3";
+    public static final String API_METHOD_SELECT_TRANSACTION_DENOMINATIONS_V_2 = "select_Transaction_Denominations_v2";
     public static final String API_METHOD_DELETE_TRANSACTION_V_2 = "delete_Transaction_v2";
 }

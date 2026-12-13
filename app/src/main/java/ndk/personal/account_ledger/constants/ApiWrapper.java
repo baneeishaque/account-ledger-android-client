@@ -64,4 +64,9 @@ public class ApiWrapper {
 
         return getHttpApi(ApiMethods.API_METHOD_SELECT_USER_TRANSACTIONS_V_3);
     }
+
+    public static String selectTransactionDenominationsV2() {
+
+        return getHttpApi(ApiMethods.API_METHOD_SELECT_TRANSACTION_DENOMINATIONS_V_2);
+    }
 }

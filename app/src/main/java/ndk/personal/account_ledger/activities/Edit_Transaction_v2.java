@@ -17,6 +17,9 @@ import androidx.core.util.Pair;
 
 import com.kunzisoft.switchdatetime.SwitchDateTimeDialogFragment;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -32,6 +35,8 @@ import ndk.utils_android1.ToastUtils1;
 import ndk.utils_android14.RestGetTask;
 import ndk.utils_android16.ValidationUtils16;
 import ndk.utils_android16.constants.IntentExtendedDataItemNames;
+import ndk.utils_android16.network_task.HttpApiSelectTask;
+import ndk.utils_android16.network_task.HttpApiSelectTaskWrapper;
 import ndk.utils_android19.models.PairOfStringsModel;
 import ndk.utils_android19.network_task.RestInsertTaskWrapper;
 import ndk.utils_android19.ActivityUtils19;
@@ -85,6 +90,8 @@ public class Edit_Transaction_v2 extends AppCompatActivity {
 
         button_to.setText("To : " + getIntent().getStringExtra("TO_ACCOUNT_FULL_NAME"));
         to_selected_account_id = getIntent().getStringExtra("TO_ACCOUNT_ID");
+
+        loadExistingDenominations();
 
         // Initialize
         final SwitchDateTimeDialogFragment dateTimeFragment = SwitchDateTimeDialogFragment.newInstance(
@@ -186,6 +193,71 @@ public class Edit_Transaction_v2 extends AppCompatActivity {
                                 new PairOfStringsModel("V2_FLAG", getIntent().getStringExtra("FROM_ACCOUNT_ID"))
                         }
                 )
+        );
+    }
+
+    private void loadExistingDenominations() {
+
+        String transaction_id = getIntent().getStringExtra("TRANSACTION_ID");
+
+        if (transaction_id == null) {
+
+            return;
+        }
+
+        HttpApiSelectTask.AsyncResponseJsonArray async_response_json_array = json_array -> {
+
+            try {
+
+                if (!json_array.getJSONObject(0).getString("status").equals("0")) {
+
+                    return;
+                }
+
+                for (EditText denominationCountField : denominationCountSection.getCountFields()) {
+
+                    if (!denominationCountField.getText().toString().trim().isEmpty()) {
+
+                        return;
+                    }
+                }
+
+                JSONObject denomination_row = json_array.getJSONObject(1);
+
+                for (int i = 0; i < InsertTransactionV2Utils.DENOMINATION_PARAM_NAMES.length; i++) {
+
+                    if (denomination_row.isNull(InsertTransactionV2Utils.DENOMINATION_PARAM_NAMES[i])) {
+
+                        continue;
+                    }
+
+                    String count = denomination_row.getString(InsertTransactionV2Utils.DENOMINATION_PARAM_NAMES[i]);
+
+                    if (!count.equals("0")) {
+
+                        denominationCountSection.getCountFields()[i].setText(count);
+                    }
+                }
+
+            } catch (JSONException e) {
+
+                AccountLedgerExceptionUtils.handleExceptionOnGui(this, e);
+            }
+        };
+
+        HttpApiSelectTaskWrapper.executePostThenReturnJsonArrayWithErrorStatusAndBackgroundWorkStatus(
+                RestGetTask.prepareGetUrl(
+                        ApiWrapper.selectTransactionDenominationsV2(),
+                        new Pair[]{
+                                new Pair<>("id", transaction_id),
+                                new Pair<>(ApiMethodParameters.API_METHOD_PARAMETER_USER_ID, sharedPreferences.getString(SharedPreferenceKeys.SHARED_PREFERENCES_KEY_USER_ID, "0"))
+                        }
+                ),
+                this,
+                ApplicationSpecification.APPLICATION_NAME,
+                async_response_json_array,
+                false,
+                true
         );
     }
 
