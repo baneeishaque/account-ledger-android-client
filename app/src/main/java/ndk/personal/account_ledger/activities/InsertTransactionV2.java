@@ -17,6 +17,7 @@ import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -29,6 +30,7 @@ import org.json.JSONException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Stack;
 
 import ndk.personal.account_ledger.R;
@@ -69,6 +71,8 @@ public class InsertTransactionV2 extends AppCompatActivity {
     Stack<Account> toAccountsStack;
     private Button buttonToAccount, buttonFromAccount;
     private ArrayList<Account> accounts;
+    public EditText[] denominationCountFields;
+    public TextView denominationTotalTextView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,6 +95,24 @@ public class InsertTransactionV2 extends AppCompatActivity {
         autoCompleteTextViewFromAccount = findViewById(R.id.autoCompleteTextView_from);
         Button buttonAddToAccount = findViewById(R.id.button_tplus);
         Button buttonAddFromAccount = findViewById(R.id.button_fplus);
+        denominationCountFields = new EditText[]{
+                findViewById(R.id.count_notes_500),
+                findViewById(R.id.count_notes_200),
+                findViewById(R.id.count_notes_100),
+                findViewById(R.id.count_notes_50),
+                findViewById(R.id.count_notes_20),
+                findViewById(R.id.count_notes_10),
+                findViewById(R.id.count_notes_5),
+                findViewById(R.id.count_notes_2),
+                findViewById(R.id.count_notes_1),
+                findViewById(R.id.count_coins_20),
+                findViewById(R.id.count_coins_10),
+                findViewById(R.id.count_coins_5),
+                findViewById(R.id.count_coins_2),
+                findViewById(R.id.count_coins_1),
+                findViewById(R.id.count_coins_0_5)
+        };
+        denominationTotalTextView = findViewById(R.id.denomination_total);
         associateButtonWithTimeStamp(buttonDate, calendar);
         buttonFromAccount.setText("From : " + getIntent().getStringExtra("CURRENT_ACCOUNT_FULL_NAME"));
         autoCompleteTextViewFromAccount.setText(getIntent().getStringExtra("CURRENT_ACCOUNT_FULL_NAME"), false);
@@ -305,6 +327,53 @@ public class InsertTransactionV2 extends AppCompatActivity {
             exchangeAccounts();
             return true;
         });
+
+        TextWatcher denominationTextWatcher = new TextWatcher() {
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+                updateDenominationTotal();
+            }
+        };
+
+        for (EditText denominationCountField : denominationCountFields) {
+
+            denominationCountField.addTextChangedListener(denominationTextWatcher);
+        }
+    }
+
+    private void updateDenominationTotal() {
+
+        int totalPaise = 0;
+
+        for (int i = 0; i < denominationCountFields.length; i++) {
+
+            String countText = denominationCountFields[i].getText().toString().trim();
+
+            if (!countText.isEmpty()) {
+
+                try {
+
+                    totalPaise += Integer.parseInt(countText) * InsertTransactionV2Utils.DENOMINATION_PAISE_VALUES[i];
+
+                } catch (NumberFormatException ignored) {
+
+                }
+            }
+        }
+
+        denominationTotalTextView.setText(String.format(Locale.US, "Denomination Total : ₹%.2f", totalPaise / 100.0));
     }
 
     private void bindPreviousFromAccount() {
@@ -641,7 +710,16 @@ public class InsertTransactionV2 extends AppCompatActivity {
 
                 } else {
 
-                    executeInsertTransaction();
+                    String denominationValidationError = InsertTransactionV2Utils.validateDenominations(denominationCountFields, Double.parseDouble(editTextAmount.getText().toString().trim()), true);
+
+                    if (denominationValidationError != null) {
+
+                        ToastUtils1.longToast(this, denominationValidationError);
+
+                    } else {
+
+                        executeInsertTransaction();
+                    }
                 }
             }
         }
@@ -662,6 +740,7 @@ public class InsertTransactionV2 extends AppCompatActivity {
                 editTextPurpose,
                 editTextAmount,
                 buttonDate,
-                calendar);
+                calendar,
+                InsertTransactionV2Utils.buildDenominationParams(denominationCountFields));
     }
 }
