@@ -4,8 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -13,7 +11,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.util.Pair;
@@ -23,7 +20,6 @@ import com.kunzisoft.switchdatetime.SwitchDateTimeDialogFragment;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Locale;
 
 import ndk.personal.account_ledger.R;
 import ndk.personal.account_ledger.constants.ApiMethodParameters;
@@ -57,8 +53,7 @@ public class Edit_Transaction_v2 extends AppCompatActivity {
     private EditText edit_amount;
     private Calendar calendar = Calendar.getInstance();
     private ScrollView login_form;
-    private EditText[] denominationCountFields;
-    private TextView denominationTotalTextView;
+    private DenominationCountSection denominationCountSection;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -78,48 +73,7 @@ public class Edit_Transaction_v2 extends AppCompatActivity {
         edit_purpose = findViewById(R.id.edit_purpose);
         button_date = findViewById(R.id.button_date);
         login_progress = findViewById(R.id.login_progress);
-        denominationCountFields = new EditText[]{
-                findViewById(R.id.count_notes_500),
-                findViewById(R.id.count_notes_200),
-                findViewById(R.id.count_notes_100),
-                findViewById(R.id.count_notes_50),
-                findViewById(R.id.count_notes_20),
-                findViewById(R.id.count_notes_10),
-                findViewById(R.id.count_notes_5),
-                findViewById(R.id.count_notes_2),
-                findViewById(R.id.count_notes_1),
-                findViewById(R.id.count_coins_20),
-                findViewById(R.id.count_coins_10),
-                findViewById(R.id.count_coins_5),
-                findViewById(R.id.count_coins_2),
-                findViewById(R.id.count_coins_1),
-                findViewById(R.id.count_coins_0_5)
-        };
-        denominationTotalTextView = findViewById(R.id.denomination_total);
-
-        TextWatcher denominationTextWatcher = new TextWatcher() {
-
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-
-                updateDenominationTotal();
-            }
-        };
-
-        for (EditText denominationCountField : denominationCountFields) {
-
-            denominationCountField.addTextChangedListener(denominationTextWatcher);
-        }
+        denominationCountSection = new DenominationCountSection(this);
 
         button_date.setText(getIntent().getStringExtra("EVENT_DATE_TIME"));
 
@@ -235,29 +189,6 @@ public class Edit_Transaction_v2 extends AppCompatActivity {
         );
     }
 
-    private void updateDenominationTotal() {
-
-        int totalPaise = 0;
-
-        for (int i = 0; i < denominationCountFields.length; i++) {
-
-            String countText = denominationCountFields[i].getText().toString().trim();
-
-            if (!countText.isEmpty()) {
-
-                try {
-
-                    totalPaise += Integer.parseInt(countText) * InsertTransactionV2Utils.DENOMINATION_PAISE_VALUES[i];
-
-                } catch (NumberFormatException ignored) {
-
-                }
-            }
-        }
-
-        denominationTotalTextView.setText(String.format(Locale.US, "Denomination Total : ₹%.2f", totalPaise / 100.0));
-    }
-
     private void select_account() {
 
         ActivityUtils19.startActivityForClassWithStringExtras(this, ListAccounts.class, new Pair[]{new Pair<>("HEADER_TITLE", "NA"), new Pair<>("PARENT_ACCOUNT_ID", "0"), new Pair<>("ACTIVITY_FOR_RESULT_FLAG", String.valueOf(true)), new Pair<>("CURRENT_ACCOUNT_COMMODITY_TYPE", "CURRENCY"), new Pair<>("CURRENT_ACCOUNT_TYPE", "Assets"), new Pair<>("CURRENT_ACCOUNT_COMMODITY_VALUE", "INR"), new Pair<>("CURRENT_ACCOUNT_TAXABLE", String.valueOf(false)), new Pair<>("CURRENT_ACCOUNT_PLACE_HOLDER", String.valueOf(false))});
@@ -366,7 +297,7 @@ public class Edit_Transaction_v2 extends AppCompatActivity {
                 }
             } else {
 
-                String denominationValidationError = InsertTransactionV2Utils.validateDenominations(denominationCountFields, Double.parseDouble(edit_amount.getText().toString().trim()), false);
+                String denominationValidationError = denominationCountSection.validate(Double.parseDouble(edit_amount.getText().toString().trim()), false);
 
                 if (denominationValidationError != null) {
 
@@ -406,7 +337,7 @@ public class Edit_Transaction_v2 extends AppCompatActivity {
             transactionParams.add(new PairOfStringsModel("from_account_id", from_selected_account_id));
             transactionParams.add(new PairOfStringsModel("to_account_id", to_selected_account_id));
 
-            Pair[] denominationParams = InsertTransactionV2Utils.buildDenominationParams(denominationCountFields);
+            Pair[] denominationParams = denominationCountSection.buildParams();
             for (Pair denominationParam : denominationParams) {
 
                 transactionParams.add(new PairOfStringsModel((String) denominationParam.first, (String) denominationParam.second));

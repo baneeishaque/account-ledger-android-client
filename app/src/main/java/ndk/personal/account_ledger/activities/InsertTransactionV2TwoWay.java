@@ -26,7 +26,7 @@ public class InsertTransactionV2TwoWay extends InsertTransactionV2 {
                 editTextAmount,
                 buttonDate,
                 CalendarUtils.addFiveMinutesToCalendar(calendar),
-                InsertTransactionV2Utils.buildDenominationParams(denominationCountFields));
+                denominationCountSection.buildParams());
 
         InsertTransactionV2Utils.executeInsertTransactionTaskWithFurtherActions(
                 progressBarView,
@@ -41,7 +41,7 @@ public class InsertTransactionV2TwoWay extends InsertTransactionV2 {
                 editTextPurpose,
                 calendar,
                 furtherActions,
-                InsertTransactionV2Utils.buildDenominationParams(denominationCountFields));
+                denominationCountSection.buildParams());
     }
 
     @Override
