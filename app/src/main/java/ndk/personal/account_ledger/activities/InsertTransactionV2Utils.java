@@ -21,9 +21,9 @@ import ndk.utils_android14.NetworkUtils14;
 import ndk.utils_android19.network_task.RestInsertTaskWrapper;
 
 
-class InsertTransactionV2Utils {
+public class InsertTransactionV2Utils {
 
-    static final String[] DENOMINATION_PARAM_NAMES = {"notes_500", "notes_200", "notes_100", "notes_50", "notes_20", "notes_10", "notes_5", "notes_2", "notes_1", "coins_20", "coins_10", "coins_5", "coins_2", "coins_1", "coins_0_5"};
+    public static final String[] DENOMINATION_PARAM_NAMES = {"notes_500", "notes_200", "notes_100", "notes_50", "notes_20", "notes_10", "notes_5", "notes_2", "notes_1", "coins_20", "coins_10", "coins_5", "coins_2", "coins_1", "coins_0_5"};
     static final int[] DENOMINATION_PAISE_VALUES = {50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100, 2000, 1000, 500, 200, 100, 50};
 
     static String validateDenominations(EditText[] denominationCountFields, double amount, boolean mandatory) {
