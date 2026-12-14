@@ -589,7 +589,7 @@ public class InsertTransactionV2 extends AppCompatActivity {
                             new Pair<>(
                                     "URL",
                                     RestGetTask.prepareGetUrl(
-                                            ApiWrapper.selectUserAccounts(),
+                                            ApiWrapper.selectUserTransactionsV2(),
                                             new Pair[]{
                                                     new Pair<>(ApiMethodParameters.API_METHOD_PARAMETER_USER_ID, sharedPreferences.getString(SharedPreferenceKeys.SHARED_PREFERENCES_KEY_USER_ID, "0")),
                                                     new Pair<>("account_id", getIntent().getStringExtra("CURRENT_ACCOUNT_ID"))
@@ -597,7 +597,8 @@ public class InsertTransactionV2 extends AppCompatActivity {
                                     )
                             ),
                             new Pair<>("application_name", ApplicationSpecification.APPLICATION_NAME),
-                            new Pair<>("V2_FLAG", getIntent().getStringExtra("CURRENT_ACCOUNT_ID"))
+                            new Pair<>("V2_FLAG", String.valueOf(true)),
+                            new Pair<>("current_account_id", getIntent().getStringExtra("CURRENT_ACCOUNT_ID"))
                     }
             );
 

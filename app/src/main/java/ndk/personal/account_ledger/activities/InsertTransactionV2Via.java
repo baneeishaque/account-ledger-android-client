@@ -750,7 +750,8 @@ public class InsertTransactionV2Via extends ActivityWithContexts14 {
                                     )
                             ),
                             new Pair<>("application_name", ApplicationSpecification.APPLICATION_NAME),
-                            new Pair<>("V2_FLAG", getIntent().getStringExtra("CURRENT_ACCOUNT_ID"))
+                            new Pair<>("V2_FLAG", String.valueOf(true)),
+                            new Pair<>("current_account_id", getIntent().getStringExtra("CURRENT_ACCOUNT_ID"))
                     }
             );
         }

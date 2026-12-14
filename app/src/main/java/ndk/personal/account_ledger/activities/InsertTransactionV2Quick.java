@@ -160,7 +160,7 @@ public class InsertTransactionV2Quick extends AppCompatActivity {
 
     private void select_account() {
 
-        ActivityUtils19.startActivityForClassWithStringExtras(this, ListAccounts.class, new Pair[]{new Pair<>("HEADER_TITLE", "NA"), new Pair<>("PARENT_ACCOUNT_ID", "0"), new Pair<>("ACTIVITY_FOR_RESULT_FLAG", String.valueOf(true)), new Pair<>("CURRENT_ACCOUNT_COMMODITY_TYPE", "CURRENCY"), new Pair<>("CURRENT_ACCOUNT_TYPE", "Assets"), new Pair<>("CURRENT_ACCOUNT_COMMODITY_VALUE", "INR"), new Pair<>("CURRENT_ACCOUNT_TAXABLE", String.valueOf(false)), new Pair<>("CURRENT_ACCOUNT_PLACE_HOLDER", String.valueOf(false))});
+        ActivityUtils19.startActivityForResultWithStringExtras(this, ListAccounts.class, new Pair[]{new Pair<>("HEADER_TITLE", "NA"), new Pair<>("PARENT_ACCOUNT_ID", "0"), new Pair<>("ACTIVITY_FOR_RESULT_FLAG", String.valueOf(true)), new Pair<>("CURRENT_ACCOUNT_COMMODITY_TYPE", "CURRENCY"), new Pair<>("CURRENT_ACCOUNT_TYPE", "Assets"), new Pair<>("CURRENT_ACCOUNT_COMMODITY_VALUE", "INR"), new Pair<>("CURRENT_ACCOUNT_TAXABLE", String.valueOf(false)), new Pair<>("CURRENT_ACCOUNT_PLACE_HOLDER", String.valueOf(false))}, 1);
     }
 
     @Override
@@ -213,7 +213,8 @@ public class InsertTransactionV2Quick extends AppCompatActivity {
                                     )
                             ),
                             new Pair<>("application_name", ApplicationSpecification.APPLICATION_NAME),
-                            new Pair<>("V2_FLAG", getIntent().getStringExtra("CURRENT_ACCOUNT_ID"))
+                            new Pair<>("V2_FLAG", String.valueOf(true)),
+                            new Pair<>("current_account_id", getIntent().getStringExtra("CURRENT_ACCOUNT_ID"))
                     }
             );
         }
