@@ -44,6 +44,11 @@
             android:label="Pass Book"
             android:screenOrientation="fullSensor" />
 
+        <activity
+            android:name=".activities.AccountDenominationActivity"
+            android:exported="false"
+            android:label="Current Denominations" />
+
         <activity android:name=".activities.InsertTransactionV2" />
         <activity android:name=".activities.InsertTransactionV2Via" />
         <activity android:name=".activities.ListAccounts" />

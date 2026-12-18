@@ -343,7 +343,8 @@ public class FragmentListAccounts extends Fragment {
                                 new Pair<>("SORT_FLAG", String.valueOf(true)),
                                 new Pair<>("account_name", currentAccountName),
                                 new Pair<>("account_full_name", currentAccountFullName),
-                                new Pair<>("current_account_id", current_parent_account_id)
+                                new Pair<>("current_account_id", current_parent_account_id),
+                                new Pair<>("current_account_type", current_account_type)
                         }
                 );
             }
@@ -375,7 +376,8 @@ public class FragmentListAccounts extends Fragment {
                                 new Pair<>("SORT_FLAG", String.valueOf(true)),
                                 new Pair<>("account_name", currentAccountName),
                                 new Pair<>("account_full_name", currentAccountFullName),
-                                new Pair<>("current_account_id", current_parent_account_id)
+                                new Pair<>("current_account_id", current_parent_account_id),
+                                new Pair<>("current_account_type", current_account_type)
                         }
                 );
             }
